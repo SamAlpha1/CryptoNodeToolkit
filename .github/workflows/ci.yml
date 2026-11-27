@@ -9,5 +9,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: bash -n node-toolkit.sh
-      - run: SERVICE_PATTERN=definitely-not-a-service RPC_HOST=127.0.0.1 RPC_PORT=9 bash node-toolkit.sh
+      - name: Check shell syntax
+        run: bash -n node-toolkit.sh
+      - name: Verify safe baseline execution
+        run: SERVICE_PATTERN=definitely-not-a-service RPC_HOST=127.0.0.1 RPC_PORT=9 bash node-toolkit.sh
+      - name: Reject shell metacharacters in RPC host
+        run: |
+          if SERVICE_PATTERN=node RPC_HOST='127.0.0.1; touch /tmp/pwned' RPC_PORT=9 bash node-toolkit.sh; then
+            echo "Unsafe RPC_HOST was accepted"
+            exit 1
+          fi
+          test ! -e /tmp/pwned
+      - name: Reject invalid RPC ports
+        run: |
+          for port in 0 65536 999999 abc; do
+            if SERVICE_PATTERN=node RPC_HOST=127.0.0.1 RPC_PORT="$port" bash node-toolkit.sh; then
+              echo "Unsafe RPC_PORT was accepted: $port"
+              exit 1
+            fi
+          done
