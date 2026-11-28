@@ -20,6 +20,17 @@ jobs:
             exit 1
           fi
           test ! -e /tmp/pwned
+      - name: Treat service patterns as fixed strings
+        run: SERVICE_PATTERN='[' RPC_HOST=127.0.0.1 RPC_PORT=9 bash node-toolkit.sh
+      - name: Reject malformed RPC hosts
+        run: |
+          for host in '127.0.0.1;touch /tmp/pwned' 'bad host' 'https://rpc.example'; do
+            if SERVICE_PATTERN=node RPC_HOST="$host" RPC_PORT=9 bash node-toolkit.sh; then
+              echo "Unsafe RPC_HOST was accepted: $host"
+              exit 1
+            fi
+          done
+          test ! -e /tmp/pwned
       - name: Reject invalid RPC ports
         run: |
           for port in 0 65536 999999 abc; do
