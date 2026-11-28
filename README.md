@@ -7,7 +7,8 @@ Small operational toolkit for inspecting and validating Web3/node hosts on Ubunt
 - Docker availability and running containers
 - systemd services matching a configurable pattern
 - TCP reachability for a configurable RPC endpoint
-- optional JSON-like compact output for automation
+- configurable service matching using literal text (not a regular expression)
+- input validation for RPC host and port before the TCP probe
 
 ## Usage
 ```bash
@@ -17,7 +18,7 @@ chmod +x node-toolkit.sh
 SERVICE_PATTERN=node RPC_HOST=127.0.0.1 RPC_PORT=8545 ./node-toolkit.sh
 ```
 
-The toolkit is read-only by default and does not alter node configuration.
+The toolkit is read-only: it reports host state and tests a TCP connection, but does not change node configuration. `SERVICE_PATTERN` is matched as fixed text. `RPC_HOST` accepts letters, digits, dots, underscores, colons and hyphens; `RPC_PORT` must be between 1 and 65535.
 
 ---
 
